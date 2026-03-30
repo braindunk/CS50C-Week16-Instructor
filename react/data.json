@@ -1,0 +1,17 @@
+[
+    {
+        "firstname":"Fred",
+        "link":"https://www.santarosa.edu",
+        "imagepath":"images/image1.jpg"
+    },
+    {
+        "firstname":"Jane",
+        "link":"https://www.apple.com",
+        "imagepath":"images/image2.jpg"
+    },
+    {
+        "firstname":"Mary",
+        "link":"https://www.w3schools.com",
+        "imagepath":"images/image3.jpg"
+    }
+]

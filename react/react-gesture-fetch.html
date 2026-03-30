@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<!-- nee meta viewport tag to allow for css media queries on mobile -->
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>React Import External JSON and Gestures via Hammer.js</title>
+
+  <!-- local css -->
+  <style>
+    /* prevent image dragging when swipe gesture applied to it */
+    img {
+      pointer-events: none;
+      max-width:100%;
+    }
+    /* .holder has overflow hidden and fixed dimensions */
+    .holder {
+      width:300px;
+      height:400px;
+      overflow:hidden;
+      border:4px solid red;
+    }
+    /* make list as wide as width of all items */
+    .holder ol {
+      list-style-type:none;
+      width:2000px;
+      padding:0;
+      margin:0;
+      background:gray;
+      position:relative;
+      left:0;
+      transition:left 0.5s;
+    }
+    .holder li {
+      display:inline-block;
+      width:300px;   
+    }
+  </style>
+</head>
+
+<body>
+	<!-- create an element that can be the root element for your react application -->
+	<div id="myApp"></div>
+
+  <!-- load hammer.js to use for touch gesture support: http://hammerjs.github.io/ -->
+  <script src="//cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+
+	<!-- load React - note when deploying, replace "development.js" with "production.min.js". -->
+	<script src="//unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+	<script src="//unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+	<!-- load babel transpiler to convert React's JSX markup to pure JavaScript
+       Note: we only need babel loaded in the browser if we are not using a build system 
+       where babel would save pure JS files to be loaded by the browser instead -->
+	<script src="//unpkg.com/babel-standalone@6.15.0/babel.min.js"></script>
+
+	<!-- our custom script with react component 
+       Note: the type attribute MUST be set here to allow babel to convert JSX in our 
+       script to pure JS! -->
+	<script type="text/babel">
+    'use strict';
+
+    // define a react page component using JSX
+    function ProjectList(props) {
+      // return some output for the component using JSX
+      return (
+        <div className="holder">
+          <ol>
+            {
+              // use map() to loop thru array passed in props.list, creating new element for each array value
+              props.list.map(
+                // copy current array value into item and pass to arrow function
+                (item, index) => (
+                  <li key={index}>
+                    <a href={item.link}>{item.firstname}</a>
+                    <br />
+                    <img src={item.imagepath} alt={item.firstname} />
+                  </li>
+                )
+              )
+            }
+          </ol>
+        </div>
+      );
+    }
+
+    // use browser fetch api to load external JSON file data
+    fetch('data.json')
+      .then(
+        (response) => response.json()
+      )
+      .then(
+        function(jsonData) {
+          // inside this function we can use the json data loaded
+          // after JSON loaded, call react render() to output component into existing element
+          // pass properties as attributes: list passes array stored in var jsonData
+          const root = ReactDOM.createRoot(
+            document.getElementById('myApp')
+          );
+          root.render(
+            <ProjectList list={jsonData} />,
+          );
+        }
+      );
+
+    // attach swipe gestures using hammer.js
+    const mc = new Hammer( document.getElementById('myApp') );
+    mc.get('swipe')
+      .set(
+        {
+          direction: Hammer.DIRECTION_HORIZONTAL
+        }
+      );
+    mc.on(
+      'swipe',
+      function(ev) {
+        console.log("swipe " + ev.direction);
+        if (ev.direction == 2) {
+          let h = document.querySelector('.holder ol');
+          h.style.left = Number( h.style.left.replace('px','') ) + 300 + 'px';
+          console.log(h.style.left);
+        } else if (ev.direction == 4) {
+          let h = document.querySelector('.holder ol');
+          h.style.left = Number( h.style.left.replace('px','') ) - 300 + 'px';
+          console.log(h.style.left);
+        }
+      }
+    );
+  </script>
+</body>
+
+</html>

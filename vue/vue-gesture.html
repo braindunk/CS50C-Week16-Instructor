@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <!-- nee meta viewport tag to allow for css media queries on mobile -->
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Vue.js Import External JSON</title>
+        <!-- load vue.js library first in head before anything in the body loads -->
+        <script src="https://cdn.jsdelivr.net/npm/vue/dist/vue.js"></script>
+        <!-- load jquery to use for external json loading -->
+        <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+        <!-- load hammer.js to use for touch gesture support -->
+        <script src='https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js'></script>
+        <!-- local css -->
+        <style>
+            ul {
+                margin:0;
+                padding:0;
+                list-style-type:none;
+            }
+            li {
+                display:inline-block;
+            }
+            /* prevent image dragging when swipe gesture applied to it */
+            img {
+                pointer-events: none;
+                max-width:100%;
+            }
+            /* .holder has overflow hidden and fixed dimensions */
+            .holder {
+                width:300px;
+                height:400px;
+                overflow:hidden;
+                border:4px solid red;
+            }
+            /* make list as wide as width of all items */
+            .holder ul {
+                width:2000px;
+                padding:0 300px;
+                background:gray;
+                position:relative;
+                left:0;
+            }
+            .holder li {
+                 width:300px;   
+            }
+        </style>
+    </head>
+    <body>
+        <!-- define a parent html element to be vue.js View -->
+        <div id="myApp">
+            <h1>{{ message1 }}</h1>
+            <p>{{ message2 }}</p>
+            <div class="holder">
+                <ul v-swipeleft="onSwipeLeft" v-swiperight="onSwipeRight">
+                    <!-- v-for clones/loops for each element in array -->
+                    <li v-for="person in people">
+                        <a v-bind:href="person.link">
+                            {{ person.firstname }}
+                        </a>
+                        <br>
+                        <img v-bind:src="'images/'+person.image" v-bind:alt="person.firstname">
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!-- custom js code to create a new vue.js app instance and assoc w my div -->
+        <script>
+            /* global Vue, Hammer, $ */
+            
+            // define vue directive to interface with hammer.js gesture detection
+            Vue.directive("swipeleft", {
+              bind: function (el, binding) {
+                if (typeof binding.value === "function") {
+                  const mc = new Hammer(el);
+                  mc.get("swipe").set({ direction: Hammer.DIRECTION_LEFT });
+                  mc.on("swipe", binding.value);
+                }
+              } });
+            Vue.directive("swiperight", {
+              bind: function (el, binding) {
+                if (typeof binding.value === "function") {
+                  const mc = new Hammer(el);
+                  mc.get("swipe").set({ direction: Hammer.DIRECTION_RIGHT });
+                  mc.on("swipe", binding.value);
+                }
+              } });
+
+            // a vue app object connect to an html element as the view
+            var app = new Vue(
+                {
+                    el: '#myApp', // el defines the html element by a selector to bind to
+                    data: {
+                        message1:"Hello",
+                        message2:"Working",
+                        people:null
+                    },
+                    methods: { 
+                        onSwipeLeft(e) {
+                            console.log('left');
+                            $('.holder ul').css('left','+=300px');
+                        },
+                        onSwipeRight(e) {
+                            console.log('right');
+                            $('.holder ul').css('left','-=300px');
+                        }
+                    }
+                }
+            );
+            console.log(app);
+            // load json data via jquery
+            $.getJSON('data.json', function(jsonFromJquery) {
+                    // assign vue.js application data model prop people to loaded json array
+                    app.people = jsonFromJquery;
+                }
+            );
+        </script>
+    </body>
+</html>
